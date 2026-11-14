@@ -19,7 +19,7 @@
     (let ((files (caddr repo))
           (title (eval '(config 'title) (cadr repo))))
       (html-defaults `((link ((rel . "stylesheet")
-                              (href . "https://matcha.mizu.sh/matcha.css")))
+                              (href . "style.css")))
                        (title () (,title)))
                      `((p () ("bwog is a static blog generator written in Chez Scheme. This is its documentation website."))
                        (p () ("Document listing:"))
@@ -90,6 +90,111 @@ console.log(hljs.highlight(\""
      `(pre ()
            ((code ((class . ,(string-append "language-" lang)))
                   ((raw ,(run-process "deno run -" js)))))))))
+
+(define latex-macros
+  '(("\\Gal" 0 "\\operatorname{Gal}")
+    ("\\tr" 0 "\\operatorname{tr}")
+    ("\\GL" 0 "\\operatorname{GL}")
+    ("\\SL" 0 "\\operatorname{SL}")
+    ("\\PSL" 0 "\\operatorname{PSL}")
+    ("\\SO" 0 "\\operatorname{SO}")
+    ("\\SU" 0 "\\operatorname{SU}")
+    ("\\im" 0 "\\operatorname{im}")
+    ("\\cof" 0 "\\operatorname{cof}")
+    ("\\End" 0 "\\operatorname{End}")
+    ("\\Tor" 0 "\\operatorname{Tor}")
+    ("\\rk" 0 "\\operatorname{rk}")
+    ("\\Hom" 0 "\\operatorname{Hom}")
+    ("\\diag" 0 "\\operatorname{diag}")
+    ("\\vspan" 0 "\\operatorname{span}")
+    ("\\lcm" 0 "\\operatorname{lcm}")
+    ("\\id" 0 "\\operatorname{id}")
+    ("\\Ab" 0 "\\textsf{Ab}")
+    ("\\Fld" 0 "\\textsf{Fld}")
+    ("\\Mod" 1 "#1\\textsf{-Mod}")
+    ("\\Grp" 0 "\\textsf{Grp}")
+    ("\\dSet" 1 "#1\\textsf{-Set}")
+    ("\\Set" 0 "\\textsf{Set}")
+    ("\\SetStar" 0 "\\textsf{Set*}")
+    ("\\Vect" 1 "#1\\textsf{-Vect}")
+    ("\\Alg" 1 "#1\\textsf{-Alg}")
+    ("\\Ring" 0 "\\textsf{Ring}")
+    ("\\R" 0 "\\mathbb{R}")
+    ("\\C" 0 "\\mathbb{C}")
+    ("\\N" 0 "\\mathbb{N}")
+    ("\\Z" 0 "\\mathbb{Z}")
+    ("\\Q" 0 "\\mathbb{Q}")
+    ("\\F" 0 "\\mathbb{F}")
+    ("\\sfC" 0 "\\mathsf{C}")
+    ("\\vphi" 0 "\\varphi")))
+(define latex-macro-decls
+  (apply string-append
+         (map (lambda (macro)
+                (string-append "\\providecommand"
+                               (car macro)
+                               "{}\\renewcommand"
+                               (car macro)
+                               "["
+                               (number->string (cadr macro))
+                               "]{"
+                               (caddr macro)
+                               "}"))
+              latex-macros)))
+
+(add-markup-processor
+ (make-tag-predicate 'math)
+ (lambda (t)
+   (let* ((latex (cadr t))
+          (str (string-append latex-macro-decls latex))
+          (js (string-append "import katex from 'npm:katex@0.16';
+console.log(katex.renderToString(\""
+                             (string-escape str)
+                             "\"));")))
+     `(raw ,(run-process "deno run -" js)))))
+(add-markup-processor
+ (make-tag-predicate 'dmath)
+ (lambda (t)
+   (let* ((latex (cadr t))
+          (str (string-append latex-macro-decls latex))
+          (js (string-append "import katex from 'npm:katex@0.16';
+console.log(katex.renderToString(\""
+                             (string-escape str)
+                             "\", {displayMode: true}));")))
+     `(raw ,(run-process "deno run -" js)))))
+
+(define latex-preamble
+  "\\usepackage{amsmath, amssymb, amsthm, latexsym, mathrsfs, eucal, ctex}
+\\usepackage[dvipsnames]{xcolor}
+\\usepackage{tabularx, tikz-cd, tikz, bm}")
+
+(define latex->svg
+  (lambda (latex)
+    (if (file-exists? "tmp.tex") (error 'latex->svg "tmp.tex exists"))
+    (let ((port (open-file-output "tmp.tex")))
+      (put-string port latex)
+      (close-output-port port)
+      (system "tectonic tmp.tex")
+      (system "dvisvgm --pdf -f woff2 tmp.pdf")
+      (let* ((port (open-file-input "tmp.svg"))
+             (svg (get-string-all port)))
+        (close-input-port port)
+        (delete-file "tmp.tex")
+        (delete-file "tmp.pdf")
+        (delete-file "tmp.svg")
+        svg))))
+
+(add-markup-processor
+ (make-tag-predicate 'latex)
+ (lambda (t)
+   (let* ((text (cadr t))
+          (latex (string-append "\\documentclass{standalone}"
+                                latex-preamble
+                                latex-macro-decls
+                                "\\begin{document}"
+                                text
+                                "\\end{document}"))
+          (svg (latex->svg latex)))
+     `(raw ,svg))))
 
 ;;; rss
 (define link "https://lrw04.github.io/bwog/")

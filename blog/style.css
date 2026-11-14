@@ -1,0 +1,126 @@
+html {
+    max-width: 70ex;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 1em;
+    font-family: sans-serif;
+}
+
+figure {
+    text-align: center;
+}
+
+figure img {
+    max-width: 100%;
+}
+/* ===== 1. 引入 Web 字体 ===== */
+/* Albert Sans：Google Fonts，取 100/300 字重 */
+@import url('https://fonts.googleapis.com/css2?family=Albert+Sans:wght@100;300;400&display=swap');
+
+/* 霞鹜文楷：官方 CDN（LXGW WenKai GB 版本） */
+@import url('https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css');
+
+
+/* ===== 2. 全局字体栈 ===== */
+:root {
+	  /* 英文纤细字体优先，中文回退到霞鹜文楷，最后系统字体兜底 */
+	  --font-sans: 'Albert Sans', 'LXGW WenKai GB', 'LXGW WenKai',
+	                 -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+
+			   /* 中文正文可用霞鹜文楷优先 */
+			   --font-cn: 'LXGW WenKai GB', 'LXGW WenKai',
+			                'PingFang SC', 'Microsoft YaHei', sans-serif;
+				}
+
+				body {
+					  font-family: var(--font-sans);
+					    font-weight: 400;
+					      font-size: 16px;
+					        line-height: 1.7;
+						  color: #222;
+						    background: #fff;
+						      -webkit-font-smoothing: antialiased;
+						        -moz-osx-font-smoothing: grayscale;
+						}
+
+
+						/* ===== 3. 纤细标题（英文为主，字号要大） ===== */
+						h1, h2, .display {
+							  font-family: 'Albert Sans', var(--font-cn);
+							    font-weight: 100;          /* Thin 字重 */
+							      letter-spacing: 0.02em;
+							        line-height: 1.25;
+								  color: #111;
+							  }
+
+							  h1 {
+								    font-size: clamp(2.2rem, 5vw, 3.5rem); /* 保证足够大，细体才清晰 */
+							    }
+
+							    h2 {
+								      font-size: clamp(1.6rem, 3vw, 2.2rem);
+							      }
+
+							      /* 中文标题如果单独出现，可切回中文字体并适当加粗，避免过细 */
+							      h1:lang(zh), h2:lang(zh) {
+								        font-family: var(--font-cn);
+									  font-weight: 400;
+								  }
+
+
+								  /* ===== 4. 正文与辅助文本 ===== */
+								  p, li {
+									    font-family: var(--font-sans);
+									      font-weight: 400;
+								      }
+
+								      /* 轻量辅助文字，可用 300 字重 */
+								      .caption, .meta, small {
+									        font-weight: 300;
+										  color: #666;
+									  }
+
+									  /* 中文长段落建议用中文字体，阅读更稳 */
+									  .article-body p {
+										    font-family: var(--font-cn);
+									    }
+
+
+									    /* ===== 5. 字体加载期间的闪烁控制 ===== */
+									    /* 可选：让文本在字体加载完成前保持可见，减少布局跳动 */
+									    html {
+										      font-display: swap;
+									      }
+									      /* ===== 选中文字样式：黑色背景 + 白色文字 ===== */
+::selection {
+  background: #000;
+  color: #fff;
+}
+
+/* 兼容 Firefox 等旧内核 */
+::-moz-selection {
+  background: #000;
+  color: #fff;
+}
+
+/* ===== 链接：橙色 ===== */
+a {
+  color: #E8590C;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: #B34700;   /* 悬停时加深，给出反馈 */
+  text-decoration: underline;
+}
+
+a:visited {
+  color: #C44A00;   /* 访问过的链接略暗，仍属橙色系 */
+}
+
+/* 选中链接文字时，沿用之前的黑底白字 */
+a::selection {
+  background: #000;
+  color: #fff;
+}
