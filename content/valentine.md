@@ -1,5 +1,7 @@
 ---
 title: "Valentine's Day, 2026"
+description: Short description of the post (for the Atom feed).
+date: 2026-07-22
 ---
 
 ![1](images/2026Valentine/1.jpeg)
@@ -24,3 +26,4 @@ title: "Valentine's Day, 2026"
   <div style="position: absolute; bottom: 10px; left: 15px; font-size: 1.2rem; color: #edcbbd; opacity: 0.5; transform: rotate(-15deg);">
     🌸 
   </div>
+
